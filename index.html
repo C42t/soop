@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة تحديات سووبلاند | المطور C42R</title>
+    <!-- استدعاء Tailwind CSS للتنسيق الفخم السريع -->
+    <script src="https://tailwindcss.com"></script>
+    <style>
+        @import url('https://googleapis.com');
+        
+        :root {
+            --bg-dark: #0f0c1b;
+            --panel-bg: rgba(29, 23, 49, 0.95);
+            --border-color: #4c3e7a;
+            --gold: #ffb703;
+            --red-team: #ff4757;
+            --blue-team: #1e90ff;
+            --card-bg: #2f254f;
+            --discord-color: #5865F2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: radial-gradient(circle at top right, #2c1a4d, #0f0c1b 80%) !important;
+            color: #f1f5f9;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .screen { display: none; width: 100%; max-width: 800px; }
+        .active-screen { display: block; }
+        
+        .lobby-box { 
+            background: var(--panel-bg); border: 4px solid var(--border-color); border-radius: 24px; padding: 30px; text-align: center; box-shadow: 0 12px 0 #07050d;
+        }
+        .lobby-subtitle { color: #a193d9; font-size: 1rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .lobby-box input { 
+            width: 100%; padding: 12px; border-radius: 14px; border: 3px solid var(--border-color); 
+            background: #0f0c1b; color: #fff; font-size: 16px; font-weight: bold; text-align: center; margin-bottom: 15px; 
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .cat-card {
+            background: #1d1733; border: 3px solid var(--border-color); border-radius: 16px; padding: 12px; cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .cat-card:hover, .cat-card.selected { border-color: var(--gold); background: #34285c; transform: scale(1.02); }
+        .cat-img { font-size: 2.2rem; margin-bottom: 6px; display: block; }
+
+        .goals-box {
+            background: rgba(15, 12, 27, 0.6); border: 2px dashed var(--border-color); border-radius: 18px; padding: 15px; margin-bottom: 20px; text-align: right;
+        }
+        .goals-title { font-size: 1rem; font-weight: 900; color: var(--gold); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .goals-list { font-size: 0.85rem; color: #cbd5e1; space-y: 4px; }
+        
+        .buttons-container { display: flex; gap: 10px; margin-top: 12px; width: 100%; }
+        
+        .btn-support-paypal {
+            flex: 1; text-align: center; background: linear-gradient(135deg, #ffb703, #fb8500); color: #000; font-weight: 900; font-size: 0.85rem; padding: 10px 14px; border-radius: 10px; box-shadow: 0 4px 0 #d47200; transition: 0.1s;
+        }
+        .btn-support-paypal:hover { transform: translateY(1px); box-shadow: 0 3px 0 #d47200; }
+        
+        .btn-discord {
+            flex: 1; text-align: center; background: var(--discord-color); color: white; font-weight: 900; font-size: 0.85rem; padding: 10px 14px; border-radius: 10px; box-shadow: 0 4px 0 #3a45c3; transition: 0.1s;
+        }
+        .btn-discord:hover { transform: translateY(1px); box-shadow: 0 3px 0 #3a45c3; }
+
+        .btn-start { 
+            width: 100%; padding: 15px; background: var(--gold); border: none; color: #000; font-size: 1.3rem; font-weight: 900; border-radius: 14px; cursor: pointer; box-shadow: 0 5px 0 #c78f00;
+        }
+        
+        .game-card { background: var(--panel-bg); border: 4px solid var(--border-color); border-radius: 24px; padding: 25px; box-shadow: 0 12px 0 #07050d; text-align: center; }
+        .stats-bar { display: flex; justify-content: space-between; align-items: center; background: #0f0c1b; padding: 12px 20px; border-radius: 14px; border: 2px solid var(--border-color); margin-bottom: 25px; font-weight: bold; }
+        
+        .word-section { margin: 20px 0; }
+        .word-section h1 { font-size: 2.5rem; font-weight: 900; text-shadow: 0 4px 0 #000; color: #fff; margin-bottom: 10px; }
+        .timer-badge { background: #ff4757; color: white; padding: 4px 15px; border-radius: 20px; font-weight: 900; display: inline-block; margin-bottom: 10px; box-shadow: 0 3px 0 #b31d2b; }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 20px; }
+        @media (min-width: 500px) { .options-grid { grid-template-columns: 1fr 1fr; } }
+        
+        .choice-btn { background: var(--card-bg); border: 3px solid var(--border-color); border-radius: 16px; padding: 18px; font-size: 1.15rem; font-weight: 900; color: #fff; text-align: center; cursor: pointer; box-shadow: 0 5px 0 #07050d; transition: all 0.1s; }
+        .choice-btn:hover { border-color: var(--gold); background: #3d3066; transform: translateY(-2px); }
+        
+        .btn-correct-anim { background-color: #2ed573 !important; border-color: #2ecc71 !important; box-shadow: 0 5px 0 #26af5f !important; }
+        .btn-wrong-anim { background-color: #ff4757 !important; border-color: #ff6b81 !important; box-shadow: 0 5px 0 #cc2a3a !important; }
+        
+        .btn-reset { margin-top: 25px; padding: 10px 20px; background: transparent; border: 2px solid var(--border-color); color: #a193d9; font-weight: bold; border-radius: 10px; cursor: pointer; }
+        
+        .kick-signature {
+            position: absolute; bottom: 20px; right: 25px; display: flex; align-items: center; gap: 10px; background: #191b1f; border: 2px solid #53fc18; padding: 8px 16px; border-radius: 14px; box-shadow: 0 0 15px rgba(83, 252, 24, 0.3);
+        }
+        .kick-logo { width: 22px; height: 22px; background: #53fc18; color: black; font-weight: 900; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+
+        @keyframes neon-glow-dev {
+            0% { box-shadow: 0 0 10px #ffb703, inset 0 0 5px #ffb703; text-shadow: 0 0 5px #ffb703; }
+            100% { box-shadow: 0 0 25px #ffb703, inset 0 0 15px #ffb703; text-shadow: 0 0 15px #ffb703, 0 0 25px #ffb703; color: #fff; }
+        }
+        .developer-signature { 
+            position: absolute; bottom: 20px; left: 25px; font-size: 1.1rem; font-weight: 900; color: var(--gold); background: rgba(15, 12, 27, 0.9); padding: 10px 20px; border-radius: 14px; border: 3px solid var(--gold); animation: neon-glow-dev 1.2s infinite alternate; text-shadow: 0 0 5px #ffb703;
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة الدخول اللوبي واختيار التحديات -->
+    <div id="login-screen" class="screen active-screen">
+        <div class="lobby-box">
+            <h2>🗣️ منصة تحديات سووبلاند</h2>
+            <p class="lobby-subtitle">اختر التحدي المطلوب ودع المتابعين يشتعلون حماساً في الشات!</p>
+            
+            <input type="text" id="username" placeholder="اكتب اسم الستريمر هنا...">
+            
+            <div class="category-grid">
+                <div class="cat-card selected" id="cat-dialect" onclick="selectCategory('dialect')">
+                    <span class="cat-img">🗣️</span>
+                    <span class="font-black text-sm text-white">تحدي اللهجات العربية</span>
+                </div>
+                <div class="cat-card" id="cat-yt" onclick="selectCategory('yt')">
+                    <span class="cat-img">👑</span>
+                    <span class="font-black text-sm text-white">تحدي اليوتيوبرز</span>
+                </div>
+                <div class="cat-card" id="cat-math" onclick="selectCategory('math')">
+                    <span class="cat-img">📊</span>
+                    <span class="font-black text-sm text-white">تحدي الإحصاء والرياضيات</span>
+                </div>
+                <div class="cat-card" id="cat-sports" onclick="selectCategory('sports')">
+                    <span class="cat-img">⚽</span>
+                    <span class="font-black text-sm text-white">تحدي الرياضة والكورة</span>
+                </div>
+                <div class="cat-card col-span-2" id="cat-girls" onclick="selectCategory('girls')">
+                    <span class="cat-img">💅</span>
+                    <span class="font-black text-sm text-white">تحدي البنات والمكياج</span>
+                </div>
+            </div>
+
+            <div class="goals-box">
+                <div class="goals-title">🚀 أهداف وخطط تطوير المنصة مستقبلاً:</div>
+                <div class="goals-list">
+                    <p>• ربط مباشر وتلقائي مع شات منصة Kick و Twitch دون تدخل يدوي.</p>
+                    <p>• توفير خوادم وسيرفرات أسرع تزامناً لربط هواتف المتابعين حياً مع شاشة البث.</p>
+                    <p>• تصميم وإضافة أطوار وألعاب جماعية جديدة ومبتكرة تخدم مجتمعات البث العربي.</p>
+                </div>
+                
+                <div class="buttons-container">
+                    <a href="https://paypal.me" target="_blank" class="btn-support-paypal">☕ ادعم المطور عبر PayPal</a>
+                    <a href="https://discord.gg" target="_blank" class="btn-discord">💬 مجتمع الديسكورد</a>
+                </div>
+            </div>
+            
+            <button onclick="startGame()" class="btn-start">ابدأ التحدي الحالي حياً 🚀</button>
+        </div>
+    </div>
+
+    <!-- ساحة اللعب المركزية الفخمة والمحمية -->
+    <div id="game-screen" class="screen">
+        <div class="game-card">
+            <div class="stats-bar">
+                <div style="color: var(--gold);">الستريمر: <span id="host-name" style="color: white;">---</span></div>
+                <div>السؤال: <span id="question-progress" style="color: var(--gold);">0/0</span></div>
+                <div style="color: #2ed573;">النقاط: <span id="total-score">0</span></div>
+            </div>
+
+            <div class="word-section">
+                <div class="timer-badge">⏱️ <span id="timer-display">20</span>ث</div>
+                <p id="question-prefix">📢 السؤال الحالي للمتابعين:</p>
+                <h1 id="main-word" class="text-xl md:text-2xl font-black">---</h1>
+            </div>
+
+            <div id="options-container" class="options-grid"></div>
+            <button onclick="resetGame()" class="btn-reset">إعادة اختيار الفئات 🔄</button>
+        </div>
+    </div>
+
+    <!-- لوحة شرف الستريمر المضيئة على منصة Kick بالأسفل يميناً -->
+    <div class="kick-signature">
+        <div class="kick-logo">K</div>
+        <span class="font-black text-sm text-white">عبود اكس | 3b_9x</span>
+    </div>
+
+    <!-- شعار المطور الفخم اللامع والمشيع داخل قوسين بالأسفل يساراً -->
+    <div class="developer-signature">[ 🛠️ المطور: C42R ]</div>
+
+    <!-- ربط ملف البرمجة والـ 15 سؤال المكتمل والخارجي بأمان -->
+    <script src="app.js"></script>
+</body>
+</html>
